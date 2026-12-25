@@ -1,0 +1,57 @@
+name: Build app
+
+# Always started by a person, from the Actions tab.
+#   preview    = an install link for your own phone
+#   production = a store build. With "send to stores" it goes to TestFlight and
+#                Google Play internal testing. Releasing to the public is done by
+#                you in App Store Connect and Play Console.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [android, ios, all]
+        default: android
+      profile:
+        type: choice
+        options: [preview, production]
+        default: preview
+      submit:
+        description: "Send to stores for testing (production only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      PLATFORM: ${{ inputs.platform }}
+      PROFILE: ${{ inputs.profile }}
+      SUBMIT: ${{ inputs.submit }}
+    steps:
+      - name: Secret is set
+        run: test -n "$EXPO_TOKEN" || (echo "Add the EXPO_TOKEN secret first." && exit 1)
+      - name: Store builds come from main
+        if: inputs.profile == 'production' && github.ref != 'refs/heads/main'
+        run: echo "Run production builds from the main branch." && exit 1
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Start the build on Expo
+        run: |
+          flags="--non-interactive --no-wait"
+          if [ "$PROFILE" = production ] && [ "$SUBMIT" = true ]; then flags="$flags --auto-submit"; fi
+          eas build --platform "$PLATFORM" --profile "$PROFILE" $flags
