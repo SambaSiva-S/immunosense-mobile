@@ -1,23 +1,39 @@
 // app/(tabs)/index.tsx — ImmunoSense Home
 import { Dragonfly } from '@/components/Dragonfly';
 import { radius, lightTheme as t, type as ty } from '@/constants/immunoTheme';
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { firstName, useSession } from '@/lib/session';
+import React, { useEffect, useState } from 'react';
+import { AppState, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+/** The time now, brought up to date whenever the app is opened again. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => { if (state === 'active') setNow(new Date()); });
+    return () => sub.remove();
+  }, []);
+  return now;
+}
 
 export default function Home() {
+  const { session } = useSession();
+  const now = useNow();
+  const hour = now.getHours();
+  const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+
   return (
     <ScrollView style={{ flex: 1, backgroundColor: t.bg }} contentContainerStyle={styles.scroll}>
       <View style={styles.greetRow}>
-        <View>
-          <Text style={styles.h1}>Good morning, Sarah</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.h1}>{hello}, {firstName(session)}</Text>
           <View style={styles.subRow}>
-            <Text style={styles.sub}>Tuesday, June 16</Text>
-            <View style={styles.dot} />
-            <Text style={[styles.sub, { color: t.sage }]}>12-day streak</Text>
+            <Text style={styles.sub}>{now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</Text>
           </View>
         </View>
         <Dragonfly size={34} color={t.ink} />
       </View>
+
+      <Text style={styles.sample}>Example data. Your own check-ins will show here once they are connected.</Text>
 
       <View style={styles.hero}>
         <Text style={styles.eyebrow}>TODAY'S REFLECTION</Text>
@@ -83,7 +99,7 @@ const styles = StyleSheet.create({
   h1: { fontSize: ty.h1, color: t.ink, fontFamily: 'Fraunces_500Medium', letterSpacing: -0.3 },
   subRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6, gap: 8 },
   sub: { fontSize: 12.5, color: t.inkFaint, fontFamily: 'Inter_400Regular' },
-  dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: t.inkFaint },
+  sample: { marginTop: 14, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: t.goldWash, color: '#7a5510', fontSize: 12, lineHeight: 17, fontFamily: 'Inter_500Medium' },
   hero: {
     marginTop: 16, borderRadius: radius.cardLg, padding: 22, backgroundColor: t.card,
     borderWidth: 1, borderColor: t.line,
