@@ -1,4 +1,7 @@
-name: App checks
+name: Check and send to phones
+
+# Every pull request is checked. After a merge to main, the change is checked again
+# and then sent to phones that have the preview app. Store releases are never automatic.
 
 on:
   push:
@@ -10,7 +13,7 @@ permissions:
 
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -27,3 +30,22 @@ jobs:
       - run: npm run lint
       - name: The app bundles for iPhone and Android
         run: npx expo export --platform ios --platform android --output-dir /tmp/bundle
+
+  phones:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Update the installed app, or start a new build if it needs one
+        run: bash .github/send-to-phones.sh

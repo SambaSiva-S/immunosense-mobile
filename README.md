@@ -48,3 +48,12 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## How changes reach the phone
+
+Merging to `main` checks the app and then sends it to phones that have the preview app installed (`.github/send-to-phones.sh`).
+
+- **Most changes** (screens, text, pictures, logic) go into the installed app. It shows "A new version is ready".
+- **Native changes** (a new phone feature, the app name or icon, an Expo upgrade) start a new Android build, which has to be installed once.
+
+Store builds are always started by hand with the **Build app** workflow.

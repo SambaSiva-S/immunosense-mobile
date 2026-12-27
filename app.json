@@ -3,6 +3,12 @@
     "name": "ImmunoSense",
     "slug": "immunosense-rn",
     "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d834be18-1868-4401-924e-330b376ecf21"
+    },
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "immunosense",

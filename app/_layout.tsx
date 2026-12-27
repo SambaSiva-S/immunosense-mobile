@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SessionProvider, useSession } from '@/lib/session';
 
@@ -52,6 +53,7 @@ function Screens() {
         </Stack.Protected>
         <Stack.Screen name="google-auth" options={{ headerShown: false }} />
       </Stack>
+      <UpdateBanner />
       <StatusBar style="auto" />
     </ThemeProvider>
   );

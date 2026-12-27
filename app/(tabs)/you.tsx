@@ -2,6 +2,7 @@
 import { Button } from '@/components/auth/ui';
 import { radius, lightTheme as t, type as ty } from '@/constants/immunoTheme';
 import { firstName, useSession } from '@/lib/session';
+import * as Updates from 'expo-updates';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -21,6 +22,9 @@ export default function You() {
       <Text style={s.hint}>Use the same email on the website to see the same account.</Text>
       <Button kind="plain" label="Sign out" busy={busy} onPress={async () => { setBusy(true); await signOut(); }} />
       <Text style={s.hint}>This signs out only this phone.</Text>
+      {Updates.createdAt && (
+        <Text style={s.hint}>App version from {Updates.createdAt.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</Text>
+      )}
     </ScrollView>
   );
 }
