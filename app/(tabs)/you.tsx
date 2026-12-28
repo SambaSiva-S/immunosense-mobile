@@ -1,14 +1,34 @@
 // app/(tabs)/you.tsx — account
 import { Button } from '@/components/auth/ui';
 import { radius, lightTheme as t, type as ty } from '@/constants/immunoTheme';
+import { getMe } from '@/lib/api';
 import { firstName, useSession } from '@/lib/session';
+import { signOutOthers } from '@/lib/signOut';
 import * as Updates from 'expo-updates';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+const RESULT = {
+  now: 'Every other device is signed out.',
+  soon: 'Other devices are being signed out. It can take up to an hour.',
+  failed: "That didn't work. Please try again.",
+};
 
 export default function You() {
   const { session, signOut } = useSession();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'here' | 'others' | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  // Adds this phone to the account's list of devices, and notices if it was signed out elsewhere.
+  useEffect(() => { getMe().catch(() => {}); }, []);
+
+  async function others() {
+    setBusy('others');
+    setNote(null);
+    setNote(RESULT[await signOutOthers().catch(() => 'failed' as const)]);
+    setBusy(null);
+  }
+
   const withGoogle = session?.user.app_metadata?.providers?.includes('google');
 
   return (
@@ -20,8 +40,10 @@ export default function You() {
         <Text style={s.line}>{withGoogle ? 'Google is connected' : 'Signed in with email'}</Text>
       </View>
       <Text style={s.hint}>Use the same email on the website to see the same account.</Text>
-      <Button kind="plain" label="Sign out" busy={busy} onPress={async () => { setBusy(true); await signOut(); }} />
+      <Button kind="plain" label="Sign out" busy={busy === 'here'} disabled={!!busy} onPress={async () => { setBusy('here'); await signOut(); }} />
       <Text style={s.hint}>This signs out only this phone.</Text>
+      <Button kind="plain" label="Sign out all other devices" busy={busy === 'others'} disabled={!!busy} onPress={others} />
+      <Text accessibilityLiveRegion="polite" style={s.hint}>{note ?? 'Use this if you lost a phone or used a shared computer.'}</Text>
       {Updates.createdAt && (
         <Text style={s.hint}>App version from {Updates.createdAt.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</Text>
       )}

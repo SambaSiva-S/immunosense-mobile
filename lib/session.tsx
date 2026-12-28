@@ -2,7 +2,8 @@
 import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-import { savedSession, signOutHere, supabase } from './supabase';
+import { signOutHere } from './signOut';
+import { savedSession, supabase } from './supabase';
 
 type Value = {
   /** undefined while the saved login is being read, null when signed out */
