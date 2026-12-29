@@ -39,8 +39,8 @@ export async function savedSession(): Promise<Session | null> {
   }
 }
 
-/** Signs out this phone only. The website and other devices stay signed in. */
-export async function signOutHere() {
+/** Forgets the login on this phone. Buttons use lib/signOut.ts, which also tells our server. */
+export async function forgetLogin() {
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   // Without internet Supabase keeps the login. Signing out must still work.
   if (error) await secureStorage.removeItem(STORAGE_KEY);
