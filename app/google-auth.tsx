@@ -1,4 +1,5 @@
 // app/google-auth.tsx — where Google sends people back to the app
+import { DragonflyWait } from '@/components/DragonflyWait';
 import { Brand, Button, Screen, ui } from '@/components/auth/ui';
 import { finishGoogle } from '@/lib/google';
 import { useSession } from '@/lib/session';
@@ -22,8 +23,12 @@ export default function GoogleReturn() {
   return (
     <Screen>
       <View style={ui.center}>
-        <Brand />
-        <Text accessibilityRole={problem ? 'alert' : undefined} style={[ui.lede, { textAlign: 'center' }]}>{problem ?? 'Signing you in…'}</Text>
+        {problem ? (
+          <>
+            <Brand />
+            <Text accessibilityRole="alert" style={[ui.lede, { textAlign: 'center' }]}>{problem}</Text>
+          </>
+        ) : <DragonflyWait text="Signing you in…" />}
       </View>
       {problem && <Button label="Back to sign in" onPress={() => router.replace('/sign-in')} />}
     </Screen>
